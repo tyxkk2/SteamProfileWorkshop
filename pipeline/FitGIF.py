@@ -6,6 +6,8 @@ from PIL import Image, ImageSequence
 
 logger = logging.getLogger(__name__)
 
+# TODO: check GIF size here
+
 def fitGIF(input_path: str, output_path: str, width: int = 126*5) -> None:
     """
     Fit a GIF to the specified width and save it to the output path.

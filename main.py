@@ -2,7 +2,7 @@ import argparse
 import logging
 from pathlib import Path
 
-from pipeline import videotoGIF, fitGIF, splitGIF
+from pipeline import videotoGIF, fitGIF, splitGIF, changeGIFByte
 from utils.logger import configure_logging
 from utils.validation import _valid_input_file, _positive_int
 
@@ -53,10 +53,12 @@ def main():
         videotoGIF(str(input_path), str(output_path), fps=fps)
         output_fit_path = Path(output_dir) / (input_path.stem + "_fit.gif")
         fitGIF(str(output_path), str(output_fit_path))
-        splitGIF(str(output_fit_path), output_dir=output_dir)
-
+        output_files = splitGIF(str(output_fit_path), output_dir=output_dir)
+        changeGIFByte(output_files)
+        
     elif input_path.suffix.lower() == ".gif":
         print("Processing gif...")
+        # TODO: Add fitGIF and splitGIF calls here
         # VideotoGIF.videotoGIF()
     else:
         print("Unsupported file type.")

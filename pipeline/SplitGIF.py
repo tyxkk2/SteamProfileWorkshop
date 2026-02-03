@@ -6,7 +6,7 @@ from PIL import Image, ImageSequence
 
 logger = logging.getLogger(__name__)
 
-def splitGIF(input_path: str, output_dir: str) -> None:
+def splitGIF(input_path: str, output_dir: str) -> list[str]:
 	"""Split a 630px-wide GIF into five 126px-wide GIFs.
 
 	The output files will be named as: {input_name}_1.gif ... {input_name}_5.gif
@@ -23,6 +23,7 @@ def splitGIF(input_path: str, output_dir: str) -> None:
 
 	base_name = input_file.stem
 
+	output_files: list[str] = []
 	with Image.open(input_file) as im:
 		width, height = im.size
 		if width % 5 != 0:
@@ -55,4 +56,7 @@ def splitGIF(input_path: str, output_dir: str) -> None:
 				loop=loop,
 				disposal=2,
 			)
+			output_files.append(str(output_file))
+
+	return output_files
 
