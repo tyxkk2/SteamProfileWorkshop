@@ -1,67 +1,48 @@
+"""Compatibility wrapper for the original ``python main.py -i ...`` command."""
+
+from __future__ import annotations
+
 import argparse
-import logging
+import sys
+from collections.abc import Sequence
 from pathlib import Path
 
-from pipeline import videotoGIF, fitGIF, splitGIF, changeGIFByte
-from utils.logger import configure_logging
-from utils.validation import _valid_input_file, _positive_int
+SOURCE_ROOT = Path(__file__).resolve().parent / "src"
+if str(SOURCE_ROOT) not in sys.path:
+    sys.path.insert(0, str(SOURCE_ROOT))
+
+from steam_profile_workshop.cli import main as cli_main
+
+MODERN_COMMANDS = frozenset({"build", "inspect", "layouts"})
 
 
-def parse_args():
-    parser = argparse.ArgumentParser(description="Steam profile media tool")
-    parser.add_argument(
-        "-i",
-        "--input",
-        required=True,
-        type=_valid_input_file,
-        help="Input file path (mp4 or gif), e.g. ./data/1.mp4",
+def _translate_legacy_args(argv: Sequence[str]) -> list[str]:
+    parser = argparse.ArgumentParser(
+        prog="python main.py",
+        description="Compatibility interface; new usage: spw build INPUT",
     )
-    parser.add_argument(
-        "-o",
-        "--output-dir",
-        type=str,
-        help="Output directory path, e.g. ./data/",
-        default=None,
-    )
-    parser.add_argument(
-        "-f",
-        "--fps",
-        type=_positive_int,
-        help="FPS for output gif (only for mp4 input)",
-        default=24,
-    )
+    parser.add_argument("-i", "--input", required=True)
+    parser.add_argument("-o", "--output-dir")
+    parser.add_argument("-f", "--fps", type=int)
+    known, remaining = parser.parse_known_args(argv)
 
-    return parser.parse_args()
+    translated = ["build", known.input]
+    if known.output_dir is not None:
+        translated.extend(("--output-dir", known.output_dir))
+    if known.fps is not None:
+        translated.extend(("--fps", str(known.fps)))
+    translated.extend(remaining)
+    return translated
 
-def main():
-    configure_logging(logging.DEBUG)
-    logger = logging.getLogger(__name__)
 
-    args = parse_args()
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run modern commands or translate the original flag-only invocation."""
 
-    input_path = args.input
-    output_dir = args.output_dir
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments and (arguments[0] in MODERN_COMMANDS or arguments[0] == "--version"):
+        return cli_main(arguments)
+    return cli_main(_translate_legacy_args(arguments))
 
-    if not output_dir:
-        output_dir = input_path.parent
-
-    fps = args.fps
-
-    if input_path.suffix.lower() == ".mp4":
-        logger.info("Processing mp4...")
-        output_path = Path(output_dir) / (input_path.stem + ".gif")
-        videotoGIF(str(input_path), str(output_path), fps=fps)
-        output_fit_path = Path(output_dir) / (input_path.stem + "_fit.gif")
-        fitGIF(str(output_path), str(output_fit_path))
-        output_files = splitGIF(str(output_fit_path), output_dir=output_dir)
-        changeGIFByte(output_files)
-        
-    elif input_path.suffix.lower() == ".gif":
-        print("Processing gif...")
-        # TODO: Add fitGIF and splitGIF calls here
-        # VideotoGIF.videotoGIF()
-    else:
-        print("Unsupported file type.")
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

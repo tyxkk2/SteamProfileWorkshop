@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "steam-profile-workshop"
+version = "0.2.0"
+description = "Build and inspect five-tile Steam Workshop showcase GIF packs."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "Pillow>=11.0",
+    "imageio-ffmpeg>=0.6",
+]
+
+[project.optional-dependencies]
+color = [
+    "colorlog>=6.9",
+]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.9",
+]
+
+[project.scripts]
+spw = "steam_profile_workshop.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
