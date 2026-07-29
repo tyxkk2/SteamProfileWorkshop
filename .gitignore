@@ -17,5 +17,9 @@ output/
 .*.tmp-*/
 .*.backup-*/
 
+# Keep only the checked-in source video under data/. Generated media belongs in output/.
+data/*
+!data/1.mp4
+
 .DS_Store
 test.py
