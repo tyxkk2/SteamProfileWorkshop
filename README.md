@@ -22,15 +22,13 @@ Steam 可以随时修改上传校验和展柜样式。因此 `READY` 表示文�
 需要 Python 3.11 或 3.12。项目通过 `imageio-ffmpeg` 使用随包提供的 FFmpeg，不要求手动安装系统 FFmpeg。
 
 ```bash
-uv venv --python 3.12 --seed
-source .venv/bin/activate
-uv pip install -e .
+uv sync --locked --python 3.12
 ```
 
 可选彩色日志：
 
 ```bash
-uv pip install -e ".[color]"
+uv sync --locked --extra color
 ```
 
 ## 快速开始
@@ -38,32 +36,27 @@ uv pip install -e ".[color]"
 使用默认的 `community-150` 布局：
 
 ```bash
-spw build ./data/demo.mp4
+uv run spw build ./data/1.mp4 -o ./output/1-community-150
 ```
 
 也可以直接处理 GIF。默认会保留 GIF 自带的逐帧时序：
 
 ```bash
-spw build ./data/demo.gif -o ./output/demo
+uv run spw build /path/to/input.gif -o ./output/input
 ```
 
 查看所有布局或检查已有输出包：
 
 ```bash
-spw layouts
-spw inspect ./output/demo
+uv run spw layouts
+uv run spw inspect ./output/1-community-150
 ```
 
 不使用 `spw` 控制台入口时，也可以运行：
 
 ```bash
-python -m steam_profile_workshop build ./data/demo.mp4
-```
-
-原项目的命令仍然兼容：
-
-```bash
-python main.py -i ./data/demo.mp4 -o ./output/demo -f 15
+uv run python -m steam_profile_workshop build ./data/1.mp4 \
+  -o ./output/1-community-150
 ```
 
 ## 三种布局
@@ -79,9 +72,9 @@ python main.py -i ./data/demo.mp4 -o ./output/demo -f 15
 指定固定高度时，可以选择填充方式：
 
 ```bash
-spw build demo.mp4 --height 430 --fit contain
-spw build demo.mp4 --height 430 --fit cover
-spw build demo.mp4 --height 430 --fit stretch
+uv run spw build ./data/1.mp4 -o ./output/1-contain --height 430 --fit contain
+uv run spw build ./data/1.mp4 -o ./output/1-cover --height 430 --fit cover
+uv run spw build ./data/1.mp4 -o ./output/1-stretch --height 430 --fit stretch
 ```
 
 - `contain`：完整保留画面，空白处透明填充。
@@ -106,7 +99,8 @@ spw build demo.mp4 --height 430 --fit stretch
 Steam 页面只写“5 MB”，没有公开十进制/二进制及等号边界。`5,242,880` 是项目依据近期社区实践采用的保护值，不应解释为 Valve 的公开承诺。可以降低两个阈值，但硬上限不能调高，且目标必须小于硬上限：
 
 ```bash
-spw build demo.mp4 --target-bytes 4800000 --max-bytes 5242880
+uv run spw build ./data/1.mp4 -o ./output/1-custom-limit \
+  --target-bytes 4800000 --max-bytes 5242880
 ```
 
 ## 标准版与 Steam 版
@@ -138,14 +132,14 @@ demo_steam/
 只生成一组文件：
 
 ```bash
-spw build demo.gif --variant standard
-spw build demo.gif --variant steam
+uv run spw build /path/to/input.gif -o ./output/input-standard --variant standard
+uv run spw build /path/to/input.gif -o ./output/input-steam --variant steam
 ```
 
 输出目录已存在时，命令默认停止，避免覆盖用户文件。确认目标无误后才能显式替换：
 
 ```bash
-spw build demo.gif -o ./output/demo --force
+uv run spw build /path/to/input.gif -o ./output/input --force
 ```
 
 ## 检查报告
@@ -160,8 +154,8 @@ spw build demo.gif -o ./output/demo --force
 重新检查不会修改文件：
 
 ```bash
-spw inspect ./output/demo
-spw inspect ./output/demo --json
+uv run spw inspect ./output/1-community-150
+uv run spw inspect ./output/1-community-150 --json
 ```
 
 终端报告会列出文件、尺寸、帧数、精确字节数、尾字节和状态。文件顺序固定为 `01.gif` 到 `05.gif`，对应展柜从左到右。
@@ -209,9 +203,9 @@ Steam 版故意把标准结束字节 `0x3B` 改成了 `0x21`。这是非官方�
 ## 开发
 
 ```bash
-uv pip install -e ".[dev]"
-pytest
-ruff check src main.py tests scripts
+uv sync --locked --extra dev
+uv run pytest
+uv run ruff check src tests scripts
 ```
 
 CI 会在 Ubuntu 上使用 Python 3.11 和 3.12 运行测试。
