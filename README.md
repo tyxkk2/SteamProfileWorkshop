@@ -12,7 +12,7 @@ SteamProfileWorkshop（`spw`）把 MP4 或 GIF 制作为 Steam“我的创意工
 - 第一个个人资料展柜在 Steam 等级 10 解锁。参见 [Steam 集换式卡牌 FAQ](https://steamcommunity.com/tradingcards/faq)。
 - 基础“我的创意工坊展柜”一行展示五项；当前 Steam 样式按五个等宽列布局。
 - 当前上传页列出 JPG、PNG 和 GIF，并显示单文件不能超过 5 MB。本项目只输出 GIF。
-- Steam 没有公开要求源文件必须是 126px 或 150px；这些是不同社区制作流程采用的画布方案。
+- Steam 没有公开要求源文件必须是 120px、126px 或 150px；这些是不同社区制作流程采用的画布方案。
 - `0x3B → 0x21` 是社区仍在使用的长图 workaround，不是 Valve 公布的 GIF 标准或稳定 API。
 
 Steam 可以随时修改上传校验和展柜样式。因此 `READY` 表示文件通过本地规则检查，不代表 Steam 账号资格、内容合规性、上传成功或访客可见性已经得到验证。
@@ -59,15 +59,25 @@ uv run python -m steam_profile_workshop build ./data/1.mp4 \
   -o ./output/1-community-150
 ```
 
-## 三种布局
+## 四种布局
 
 | 布局 | 归一化画布 | 五片裁剪 | 建议用途 |
 | --- | ---: | --- | --- |
 | `community-150` | 750px | 连续 `5 × 150px` | 默认；当前社区工具最常见的简单方案 |
+| `compact-120` | 600px | 连续 `5 × 120px` | 实验性；降低分辨率，为帧率和体积留出空间 |
 | `exact-gap` | 626px | `5 × 122px`，跳过四段 4px | 实验性；模拟桌面端格间距，上传后需要目视验证 |
 | `legacy-126` | 630px | 连续 `5 × 126px` | 兼容本项目旧版本和已有素材 |
 
 布局只决定宽度和横向裁剪。默认 `--height auto` 会保持源素材宽高比；Steam 没有 430px 或 600px 的公开硬性高度要求。
+
+`compact-120` 来自当前桌面五格展示的实测工作流，不表示 Valve 公布了 120px 原生规格。它会产生实验性警告；上传后仍需检查缩放、接缝和访客视角。对于 16:9 输入，它会生成约 600×338 的总画布。可以用相同的 25 FPS 制作严格对比：
+
+```bash
+uv run spw build ./data/1.mp4 -o ./output/1-community-150-25fps \
+  --layout community-150 --fps 25
+uv run spw build ./data/1.mp4 -o ./output/1-compact-120-25fps \
+  --layout compact-120 --fps 25
+```
 
 指定固定高度时，可以选择填充方式：
 
@@ -188,9 +198,9 @@ uv run spw inspect /tmp/steam-smoke-bundle
 
 ## 常见问题
 
-### 为什么默认是 150px，不再是 126px？
+### 为什么默认是 150px，而不是 120px 或 126px？
 
-150px 是当前社区制作工具常用的源切片宽度，能保留更高的源信息量。Steam 页面最终仍会通过 CSS 缩放显示。旧素材可以继续使用 `legacy-126`。
+150px 是当前社区制作工具常用的源切片宽度，能保留更高的源信息量。Steam 页面最终仍会通过 CSS 缩放显示。`compact-120` 可用于测试接近桌面展示宽度的低分辨率方案，旧素材则可以继续使用 `legacy-126`。
 
 ### 为什么标准版能打开，Steam 版在编辑器中报错？
 
