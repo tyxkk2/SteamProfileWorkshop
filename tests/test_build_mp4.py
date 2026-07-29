@@ -33,3 +33,25 @@ def test_build_mp4_creates_five_synchronized_infinite_gifs(
     for standard, steam in zip(result.standard_files, result.steam_files):
         validate_variant_pair(standard, steam)
 
+
+def test_compact_120_builds_mp4_at_exactly_25_fps(
+    tiny_mp4: Path, tmp_path: Path
+) -> None:
+    result = build_media(
+        tiny_mp4,
+        tmp_path / "compact-25fps",
+        BuildConfig(
+            layout="compact-120",
+            fps=25,
+            variant="standard",
+            preserve_timing=False,
+            optimize=False,
+        ),
+    )
+
+    metadata = [read_gif(Path(path)) for path in result.standard_files]
+    assert {item.size for item in metadata} == {(120, 120)}
+    assert {item.frame_count for item in metadata} == {15}
+    assert {item.durations_ms for item in metadata} == {(40,) * 15}
+    assert {item.loop for item in metadata} == {0}
+    assert any("compact-120" in warning for warning in result.warnings)

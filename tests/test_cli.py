@@ -37,6 +37,10 @@ def test_cli_help_succeeds_without_processing_media() -> None:
     assert "inspect" in combined_output(completed)
     assert "layouts" in combined_output(completed)
 
+    build_help = run_cli("build", "--help")
+    assert build_help.returncode == 0
+    assert "compact-120" in combined_output(build_help)
+
 
 def test_cli_lists_all_layouts() -> None:
     completed = run_cli("layouts")
@@ -44,6 +48,7 @@ def test_cli_lists_all_layouts() -> None:
     assert completed.returncode == 0
     output = combined_output(completed)
     assert "community-150" in output
+    assert "compact-120" in output
     assert "exact-gap" in output
     assert "legacy-126" in output
 
@@ -57,7 +62,7 @@ def test_cli_build_inspect_and_output_conflict(layout_gif_factory, tmp_path: Pat
         "-o",
         output_dir,
         "--layout",
-        "community-150",
+        "compact-120",
         "--variant",
         "both",
         "--preserve-timing",

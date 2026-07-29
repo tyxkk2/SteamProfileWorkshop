@@ -28,6 +28,7 @@ def _build_config(layout: str, *, force: bool = False) -> BuildConfig:
     ("layout_name", "tile_width"),
     (
         ("community-150", 150),
+        ("compact-120", 120),
         ("exact-gap", 122),
         ("legacy-126", 126),
     ),
@@ -44,10 +45,14 @@ def test_build_gif_produces_five_exact_slices_and_two_variants(
 
     result = build_media(source, output_dir, _build_config(layout_name))
 
-    expected_status = READY_WITH_WARNING if layout_name == "exact-gap" else READY
+    layout = get_layout(layout_name)
+    expected_status = READY_WITH_WARNING if layout.experimental else READY
     assert result.status == expected_status
-    if layout_name == "exact-gap":
+    if layout.experimental:
         assert any("experimental" in warning.lower() for warning in result.warnings)
+    if layout_name == "compact-120":
+        assert any("compact-120" in warning for warning in result.warnings)
+        assert not any("exact-gap" in warning for warning in result.warnings)
     assert Path(result.output_dir) == output_dir
     assert len(result.standard_files) == 5
     assert len(result.steam_files) == 5
@@ -55,7 +60,6 @@ def test_build_gif_produces_five_exact_slices_and_two_variants(
     assert len(set(map(Path, result.steam_files))) == 5
     assert Path(result.manifest_path).is_file()
 
-    layout = get_layout(layout_name)
     reference_timing = None
     for index, (slice_spec, standard, steam) in enumerate(
         zip(layout.slices, result.standard_files, result.steam_files), start=1

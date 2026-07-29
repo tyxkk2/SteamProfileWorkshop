@@ -46,6 +46,7 @@ class LayoutPreset:
     canvas_width: int
     slices: tuple[SliceSpec, ...]
     experimental: bool = False
+    warning: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.name, str):
@@ -65,6 +66,11 @@ class LayoutPreset:
             raise TypeError("slices must contain only SliceSpec values")
         if not isinstance(self.experimental, bool):
             raise TypeError("experimental must be a boolean")
+        if self.warning is not None:
+            if not isinstance(self.warning, str):
+                raise TypeError("warning must be a string or None")
+            if not self.warning.strip():
+                raise ValueError("warning must not be empty")
 
         previous_right = 0
         for index, item in enumerate(self.slices):
@@ -102,6 +108,20 @@ EXACT_GAP: Final = LayoutPreset(
         SliceSpec(x=x, width=122) for x in (0, 126, 252, 378, 504)
     ),
     experimental=True,
+    warning=(
+        "The exact-gap layout is experimental and deliberately discards four 4px gaps."
+    ),
+)
+
+COMPACT_120: Final = LayoutPreset(
+    name="compact-120",
+    canvas_width=600,
+    slices=tuple(SliceSpec(x=index * 120, width=120) for index in range(5)),
+    experimental=True,
+    warning=(
+        "The compact-120 layout is experimental; 120px is not a Valve-documented "
+        "native width. Verify scaling, seams, and visitor rendering after upload."
+    ),
 )
 
 LEGACY_126: Final = LayoutPreset(
@@ -113,7 +133,7 @@ LEGACY_126: Final = LayoutPreset(
 _LAYOUTS: Final[Mapping[str, LayoutPreset]] = MappingProxyType(
     {
         preset.name: preset
-        for preset in (COMMUNITY_150, EXACT_GAP, LEGACY_126)
+        for preset in (COMMUNITY_150, COMPACT_120, EXACT_GAP, LEGACY_126)
     }
 )
 
@@ -122,6 +142,7 @@ _ALIASES: Final[Mapping[str, str]] = MappingProxyType(
         "community_150": "community-150",
         "simple-150": "community-150",
         "simple_150": "community-150",
+        "compact_120": "compact-120",
         "exact_gap": "exact-gap",
         "legacy_126": "legacy-126",
     }

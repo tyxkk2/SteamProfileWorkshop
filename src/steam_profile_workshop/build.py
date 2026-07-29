@@ -133,10 +133,8 @@ def _build_in_staging(
         warnings.append(
             f"Input duration is {info.duration_seconds:.2f}s; loops over 10s are commonly harder to fit."
         )
-    if layout.experimental:
-        warnings.append(
-            "The exact-gap layout is experimental and deliberately discards four 4px gaps."
-        )
+    if layout.warning:
+        warnings.append(layout.warning)
 
     preserve_timing = _resolve_preserve_timing(source, config)
     base_fps = None if preserve_timing else config.fps

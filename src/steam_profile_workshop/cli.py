@@ -88,7 +88,7 @@ def create_parser() -> argparse.ArgumentParser:
         "--layout",
         "--preset",
         dest="layout",
-        choices=("community-150", "exact-gap", "legacy-126"),
+        choices=tuple(layout.name for layout in list_layouts()),
         default="community-150",
         help="crop layout (default: community-150)",
     )

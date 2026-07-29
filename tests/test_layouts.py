@@ -37,6 +37,7 @@ def test_exact_gap_really_excludes_four_four_pixel_gaps() -> None:
     (
         ("simple-150", "community-150"),
         ("simple_150", "community-150"),
+        ("compact_120", "compact-120"),
         ("exact_gap", "exact-gap"),
         ("legacy_126", "legacy-126"),
     ),
@@ -49,7 +50,13 @@ def test_list_layouts_exposes_all_canonical_presets() -> None:
     assert {layout.name for layout in list_layouts()} == set(LAYOUT_GEOMETRY)
 
 
+def test_experimental_layouts_explain_their_risk() -> None:
+    for layout in list_layouts():
+        if layout.experimental:
+            assert layout.warning
+            assert "experimental" in layout.warning.lower()
+
+
 def test_unknown_layout_is_rejected() -> None:
     with pytest.raises(ValueError, match="layout|preset|unknown"):
         get_layout("not-a-steam-layout")
-
